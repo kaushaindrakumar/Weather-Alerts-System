@@ -1,39 +1,68 @@
 # Weather Alerts System — Emergency Response API Demo
 
-A Java 21 / Spring Boot 3.2 learning project demonstrating REST endpoints, Spring Data JPA queries and grouping of example emergency-response records. The current implementation does not fetch live weather forecasts or send alerts.
-
-## Run locally
-
-Requires JDK 21. Use the included Maven wrapper.
-
-```bash
-./mvnw spring-boot:run
-./mvnw test
-```
-
-On Windows use `mvnw.cmd` instead. Default local port: 8080. The in-memory H2 database is populated with example records on startup.
+Educational Java 21 / Spring Boot backend that reports aggregate station population counts from synthetic in-memory records. It does not fetch weather forecasts, dispatch emergency services, or send notifications.
 
 ## Architecture
 
-HTTP controller → Spring Data JPA repository → H2 database. Business logic currently lives in the controller; extracting a service layer is planned.
+```mermaid
+flowchart LR
+  A[Authenticated client] --> B[Spring Security]
+  B --> C[REST controller]
+  C --> D[Station service]
+  D --> E[JPA repository]
+  E --> F[(H2 database)]
+```
 
-## API reference
+The repository computes aggregates in the database; the API returns a typed StationSummary DTO rather than resident entities. Individual names, addresses, emails, phone numbers and medical data are not returned by the new API.
 
-| Method | Route | Purpose |
+## Local setup
+
+Requires JDK 21. Set a strong local demo password before running:
+
+```bash
+export ALERTS_VIEWER_PASSWORD='replace-with-your-own-local-password'
+./mvnw spring-boot:run
+```
+
+On Windows PowerShell, use `$env:ALERTS_VIEWER_PASSWORD` and `./mvnw.cmd`. Without a supplied password the application generates an undisclosed credential, so there is no usable default login.
+
+```bash
+curl -u viewer http://localhost:8080/api/v1/stations
+curl -u viewer http://localhost:8080/api/v1/stations/1
+```
+
+curl prompts for the password. Example response for station 1:
+
+```json
+{"stationNumber":1,"residents":2,"adults":1,"children":1}
+```
+
+## API contract
+
+| Method | Route | Result |
 | --- | --- | --- |
-| GET | /apiPerson/person | List example people |
-| GET | /apiPerson/communityEmail/city/{city} | Emails by city |
-| GET | /apiPerson/personInfo?firstName=John&lastName=Doe | Person lookup |
-| GET | /apiPerson/firestation?stationNumber=1 | Households by station |
-| GET | /apiPerson/fire?address=123%20Main%20St | Address lookup |
-| GET | /apiPerson/phoneAlert?stationNumber=1 | Phone numbers by station |
-| GET | /apiPerson/childAlert?address=123%20Main%20St | Example minors by address |
-| GET | /apiPerson/flood | People grouped by station |
+| GET | /api/v1/stations | Ordered array of station aggregates |
+| GET | /api/v1/stations/{stationNumber} | Single station aggregate |
 
-## Safety and limitations
+Authentication required: HTTP Basic, viewer role. Invalid station identifiers return 400, unknown stations 404, and invalid or missing credentials 401. Other routes are denied. Legacy /apiPerson endpoints were intentionally removed: this is a breaking API change to reduce exposure of sensitive records.
 
-Local educational demonstration only. Do not use real personal or health data, deploy publicly, or rely on this application for emergency response. Current endpoints lack authentication and authorization and may return sensitive fields. The seed data must be synthetic. No production security, availability or performance guarantees are made.
+## Testing
 
-## Tests and next steps
+```bash
+./mvnw verify
+```
 
-The existing test is a Spring context-load smoke test. Planned work: DTOs, validation, service layer, authentication and authorization, restricted data projections, repository and API tests, pagination and dependency updates. CI is intended to run the Maven test suite; passing CI is not evidence of complete coverage.
+MockMvc integration tests cover credentials, aggregate values, invalid inputs, missing stations and denial of legacy routes. GitHub Actions runs Maven verification with Java 21. Check the latest workflow result before claiming that tests pass.
+
+## Docker
+
+```bash
+docker build -t station-alerts .
+docker run --rm -p 127.0.0.1:8080:8080 -e ALERTS_VIEWER_PASSWORD station-alerts
+```
+
+The image uses a multi-stage build and a non-root runtime user. Set ALERTS_VIEWER_PASSWORD in your shell first. Container execution still needs verification.
+
+## Boundaries and future work
+
+This is a local learning demonstration, not a production system. Use only synthetic data. HTTP Basic is appropriate for local demonstration; real deployments require TLS, managed identities, secret rotation, audit logging and a privacy review, including small-group aggregate disclosure. H2 is ephemeral. A dependency security scan, current supported Spring Boot upgrade, load testing, database migration and operational monitoring are outstanding.
