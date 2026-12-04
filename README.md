@@ -2,6 +2,10 @@
 
 Educational Java 21 / Spring Boot backend that reports aggregate station population counts from synthetic in-memory records. It does not fetch weather forecasts, dispatch emergency services, or send notifications.
 
+## Attribution and licensing
+
+This repository is a fork of [SCMLuke/Weather-Alerts-System](https://github.com/SCMLuke/Weather-Alerts-System). The upstream project is not an original implementation by this fork's owner. The improvement branch contains AI-assisted refactoring for learning purposes. Neither repository exposes a confirmed license in GitHub's repository metadata; no new license is asserted. Confirm upstream permission before reuse or distribution beyond GitHub's applicable fork permissions.
+
 ## Architecture
 
 ```mermaid
@@ -52,7 +56,7 @@ Authentication required: HTTP Basic, viewer role. Invalid station identifiers re
 ./mvnw verify
 ```
 
-MockMvc integration tests cover credentials, aggregate values, invalid inputs, missing stations and denial of legacy routes. GitHub Actions runs Maven verification with Java 21. Check the latest workflow result before claiming that tests pass.
+MockMvc integration tests cover credentials, aggregate values, invalid inputs, missing stations and denial of legacy routes. GitHub Actions uses the runner-installed Maven with Java 21, dependency caching and bounded retries for recognized transient transfer failures. This avoids the wrapper distribution download in CI. A previous CI run failed before testing due to HTTP 429; the updated workflow's result must be checked separately. Maven and Docker have not been executed locally during this stabilization. Dependency advisory coverage is unverified; the current Spring Boot version must not be considered security-cleared.
 
 ## Docker
 
