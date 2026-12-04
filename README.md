@@ -1,34 +1,39 @@
-A weather alerts system, utilizing Springboot, MVC Design, and Java. Recommended usage with an API platform, such as Postman.
+# Weather Alerts System — Emergency Response API Demo
 
-Run program, then utilize the providied URL's to get information, grouped by specific requirements.
+A Java 21 / Spring Boot 3.2 learning project demonstrating REST endpoints, Spring Data JPA queries and grouping of example emergency-response records. The current implementation does not fetch live weather forecasts or send alerts.
 
-Example data:
-Get the email of everyone within a specific city.
+## Run locally
 
-// localhost:8080/apiPerson/communityEmail/city/{city}
+Requires JDK 21. Use the included Maven wrapper.
 
-Return person information based on given first and last names.
+```bash
+./mvnw spring-boot:run
+./mvnw test
+```
 
-// http://localhost:8080/apiPerson/personInfo?firstName=John&lastName=Doe
+On Windows use `mvnw.cmd` instead. Default local port: 8080. The in-memory H2 database is populated with example records on startup.
 
-Return person information grouped by address, based on station number.
+## Architecture
 
-// http://localhost:8080/apiPerson/firestation?stationNumber=1
+HTTP controller → Spring Data JPA repository → H2 database. Business logic currently lives in the controller; extracting a service layer is planned.
 
-Return station number and person information, grouped by address.
+## API reference
 
-// http://localhost:8080/apiPerson/fire?address=123 Main St
+| Method | Route | Purpose |
+| --- | --- | --- |
+| GET | /apiPerson/person | List example people |
+| GET | /apiPerson/communityEmail/city/{city} | Emails by city |
+| GET | /apiPerson/personInfo?firstName=John&lastName=Doe | Person lookup |
+| GET | /apiPerson/firestation?stationNumber=1 | Households by station |
+| GET | /apiPerson/fire?address=123%20Main%20St | Address lookup |
+| GET | /apiPerson/phoneAlert?stationNumber=1 | Phone numbers by station |
+| GET | /apiPerson/childAlert?address=123%20Main%20St | Example minors by address |
+| GET | /apiPerson/flood | People grouped by station |
 
-Get all phone numbers belonging to a station.
+## Safety and limitations
 
-// http://localhost:8080/apiPerson/phoneAlert?stationNumber=1
+Local educational demonstration only. Do not use real personal or health data, deploy publicly, or rely on this application for emergency response. Current endpoints lack authentication and authorization and may return sensitive fields. The seed data must be synthetic. No production security, availability or performance guarantees are made.
 
-Return persons under the age of 18 at a specific address.
+## Tests and next steps
 
-// http://localhost:8080/apiPerson/childAlert?address=123 Main St
-
-List all people, grouped by fire station.
-
-// http://localhost:8080/apiPerson/flood
-
-    
+The existing test is a Spring context-load smoke test. Planned work: DTOs, validation, service layer, authentication and authorization, restricted data projections, repository and API tests, pagination and dependency updates. CI is intended to run the Maven test suite; passing CI is not evidence of complete coverage.
